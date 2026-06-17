@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class RoleMiddleware
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next, string ...$roles): Response
+    {
+        if (! auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        $userRole = strtolower(trim(auth()->user()->role));
+        $cleanedRoles = array_map('strtolower', $roles);
+
+        if (! in_array($userRole, $cleanedRoles)) {
+            abort(403, 'Akses ditolak');
+        }
+
+        return $next($request);
+    }
+}
